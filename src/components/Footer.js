@@ -16,15 +16,13 @@ export default function Footer({ lang = 'en' }) {
       findUs: 'مواقعنا',
       aboutUs: 'من نحن',
       contact: 'تواصل معنا',
-
       privacyPolicy: 'سياسة الخصوصية',
       termsConditions: 'الشروط والأحكام',
       termsOfUse: 'شروط الاستخدام',
       cookiesPolicy: 'سياسة ملفات تعريف الارتباط',
-
       location: 'الرياض، المملكة العربية السعودية',
       email: 'info@sanabelauto.com',
-
+      phone: '800 244 0228',
       copyright:
         'شركة سنابل الحديثة للسيارات. جميع الحقوق محفوظة.',
     },
@@ -37,25 +35,25 @@ export default function Footer({ lang = 'en' }) {
       findUs: 'Find Us',
       aboutUs: 'About Us',
       contact: 'Contact',
-
       privacyPolicy: 'Privacy Policy',
       termsConditions: 'Terms & Conditions',
       termsOfUse: 'Terms of Use',
       cookiesPolicy: 'Cookies Policy',
-
       location: 'Riyadh, Saudi Arabia',
       email: 'info@sanabelauto.com',
-
+      phone: '800 244 0228',
       copyright:
         'Sanabel Modern Motors. All Rights Reserved.',
     },
   };
 
-  const L = t[lang];
+  const L = t[lang] || t.en;
 
   return (
     <footer
-      className={`bg-gray-100 mt-12 ${isAr ? 'rtl text-right' : 'ltr text-left'}`}
+      className={`bg-gray-100 mt-12 ${
+        isAr ? 'rtl text-right' : 'ltr text-left'
+      }`}
     >
       {/* Main Footer */}
       <div className="container mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -119,14 +117,28 @@ export default function Footer({ lang = 'en' }) {
             {L.contact}
           </h4>
 
-          <p className="text-gray-700">{L.location}</p>
+          <p className="text-gray-700">
+            {L.location}
+          </p>
 
+          {/* Email */}
           <p className="text-gray-700 mt-2">
             <a
               href="mailto:info@sanabelauto.com"
               className="hover:text-black transition-colors"
             >
               {L.email}
+            </a>
+          </p>
+
+          {/* Phone Number */}
+          <p className="text-gray-700 mt-2">
+            <a
+              href="tel:8002440228"
+              dir="ltr"
+              className="inline-block hover:text-black transition-colors"
+            >
+              {L.phone}
             </a>
           </p>
         </div>

@@ -11,7 +11,8 @@ import Branch from '@/components/Branch';
 const TEXT = {
   en: {
     title: 'Find Us',
-    subtitle: 'Fill out the form below and our team will get back to you shortly.',
+    subtitle:
+      'Fill out the form below and our team will get back to you shortly.',
     name: 'Name',
     namePlaceholder: 'Your Name',
     phone: 'Phone (Saudi)',
@@ -30,13 +31,19 @@ const TEXT = {
     messagePlaceholder: 'Your Message (optional)',
     submit: 'Submit',
     sending: 'Sending...',
-    phoneError: 'Please enter a valid Saudi phone number (05XXXXXXXX)',
-    success: 'Your request has been sent! We will contact you soon.',
+    phoneError:
+      'Please enter a valid Saudi phone number (05XXXXXXXX)',
+    success:
+      'Your request has been sent! We will contact you soon.',
     error: 'Something went wrong. Please try again.',
+    contactPhone: '800 244 0228',
+    callUs: 'Call us',
   },
+
   ar: {
     title: 'اعثر علينا',
-    subtitle: 'يرجى تعبئة النموذج أدناه وسيتواصل معك فريقنا قريباً.',
+    subtitle:
+      'يرجى تعبئة النموذج أدناه وسيتواصل معك فريقنا قريباً.',
     name: 'الاسم',
     namePlaceholder: 'اسمك',
     phone: 'رقم الهاتف (السعودية)',
@@ -58,6 +65,8 @@ const TEXT = {
     phoneError: 'يرجى إدخال رقم هاتف سعودي صحيح',
     success: 'تم إرسال طلبك بنجاح، سنتواصل معك قريباً.',
     error: 'حدث خطأ ما، يرجى المحاولة لاحقاً.',
+    contactPhone: '800 244 0228',
+    callUs: 'اتصل بنا',
   },
 };
 
@@ -67,12 +76,14 @@ export default function FindUsPage() {
   const t = TEXT[lang];
 
   const [page, setPage] = useState(null);
+
   const [form, setForm] = useState({
     name: '',
     phone: '',
     reason: '',
     message: '',
   });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -83,7 +94,15 @@ export default function FindUsPage() {
       .catch(() => setPage(null));
   }, []);
 
-  const isSaudiPhone = (phone) => /^(05\d{8}|\+9665\d{8})$/.test(phone);
+  const isSaudiPhone = (phone) =>
+    /^(05\d{8}|\+9665\d{8})$/.test(phone);
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -102,15 +121,25 @@ export default function FindUsPage() {
         'https://admin.sanabelauto.com/api/v1/callback-requests',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+          },
           body: JSON.stringify(form),
         }
       );
 
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        throw new Error('Request failed');
+      }
 
       setSuccess(t.success);
-      setForm({ name: '', phone: '', reason: '', message: '' });
+
+      setForm({
+        name: '',
+        phone: '',
+        reason: '',
+        message: '',
+      });
     } catch {
       setError(t.error);
     } finally {
@@ -123,115 +152,160 @@ export default function FindUsPage() {
       className="min-h-screen bg-gray-50"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
     >
-      {page?.banners?.length > 0 && <Banner banners={page.banners} />}
+      {/* Banner */}
+      {page?.banners?.length > 0 && (
+        <Banner banners={page.banners} />
+      )}
 
-      <section className="container mx-auto py-16 px-4 md:px-0">
-  
-   {/* ===== BRANCHES ===== */}
+      <section className="container mx-auto px-4 py-16 md:px-0">
+        {/* ===== BRANCHES ===== */}
         <div className="mt-16">
           <Branch />
-        </div>
-              {/* <h1 className="text-4xl md:text-5xl font-bold text-center mb-6 text-black">
-          {t.title}
-        </h1> */}
 
-        <h1 className="text-center  text-3xl md:text-4xl font-bold mb-6 text-black">
+       
+        </div>
+
+        {/* ===== FORM TITLE ===== */}
+        <h1 className="mb-6 mt-12 text-center text-3xl font-bold text-black md:text-4xl">
           {t.subtitle}
         </h1>
-        {/* ===== FORM ===== */}
-        <div className="max-w-3xl mx-auto bg-white rounded-3xl shadow-lg p-8 md:p-12">
+
+        {/* ===== CONTACT FORM ===== */}
+        <div className="mx-auto max-w-3xl rounded-3xl bg-white p-8 shadow-lg md:p-12">
           <form className="space-y-6" onSubmit={submit}>
+            {/* Name */}
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 {t.name}
               </label>
+
               <input
                 type="text"
+                name="name"
+                autoComplete="name"
                 required
                 placeholder={t.namePlaceholder}
-                className="w-full border text-gray-700 rounded-xl px-4 py-3"
+                className="w-full rounded-xl border px-4 py-3 text-gray-700"
                 value={form.name}
                 onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
+                  handleChange('name', e.target.value)
                 }
               />
             </div>
 
+            {/* Phone */}
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 {t.phone}
               </label>
+
               <input
-                type="text"
+                type="tel"
+                name="phone"
+                autoComplete="tel"
                 required
                 placeholder={t.phonePlaceholder}
-                className="w-full border text-gray-700 rounded-xl px-4 py-3"
+                className="w-full rounded-xl border px-4 py-3 text-gray-700"
                 value={form.phone}
                 onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
+                  handleChange('phone', e.target.value)
                 }
               />
             </div>
 
+            {/* Contact Reason */}
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 {t.reason}
               </label>
+
               <select
+                name="reason"
                 required
-                className="w-full border text-gray-700 rounded-xl px-4 py-3"
+                className="w-full rounded-xl border px-4 py-3 text-gray-700"
                 value={form.reason}
                 onChange={(e) =>
-                  setForm({ ...form, reason: e.target.value })
+                  handleChange('reason', e.target.value)
                 }
               >
-                <option value="">{t.selectReason}</option>
-                <option value="price">{t.reasons.price}</option>
-                <option value="test_drive">{t.reasons.test_drive}</option>
-                <option value="finance">{t.reasons.finance}</option>
-                <option value="availability">{t.reasons.availability}</option>
-                <option value="suggestion">{t.reasons.suggestion}</option>
-                <option value="make_a_complaint">{t.reasons.complaint}</option>
+                <option value="">
+                  {t.selectReason}
+                </option>
+
+                <option value="price">
+                  {t.reasons.price}
+                </option>
+
+                <option value="test_drive">
+                  {t.reasons.test_drive}
+                </option>
+
+                <option value="finance">
+                  {t.reasons.finance}
+                </option>
+
+                <option value="availability">
+                  {t.reasons.availability}
+                </option>
+
+                <option value="suggestion">
+                  {t.reasons.suggestion}
+                </option>
+
+                <option value="make_a_complaint">
+                  {t.reasons.complaint}
+                </option>
               </select>
             </div>
 
+            {/* Message */}
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 {t.message}
               </label>
+
               <textarea
+                name="message"
                 placeholder={t.messagePlaceholder}
-                className="w-full border text-gray-700 rounded-xl px-4 py-3"
+                rows={4}
+                className="w-full rounded-xl border px-4 py-3 text-gray-700"
                 value={form.message}
                 onChange={(e) =>
-                  setForm({ ...form, message: e.target.value })
+                  handleChange('message', e.target.value)
                 }
               />
             </div>
 
+            {/* Error Message */}
             {error && (
-              <div className="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm">
+              <div
+                role="alert"
+                className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600"
+              >
                 {error}
               </div>
             )}
 
+            {/* Success Message */}
             {success && (
-              <div className="bg-green-50 text-green-600 px-4 py-2 rounded-lg text-sm">
+              <div
+                role="status"
+                className="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-600"
+              >
                 {success}
               </div>
             )}
 
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold"
+              className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? t.sending : t.submit}
             </button>
           </form>
         </div>
-
-     
       </section>
     </div>
   );
